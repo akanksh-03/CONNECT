@@ -1,106 +1,298 @@
 # CONNECT — Your World. Your People. Your Connect.
 
-A social networking web app: register, log in, edit your profile, search users, send/accept
-friend requests, manage friends, and chat in real time.
+**CONNECT** is a full-stack social networking web application that allows users to connect, communicate, and share content with others.
 
-**Stack:** React + React Router + Axios + Lucide (client) · Node + Express + Socket.IO + mysql2 + bcrypt + JWT (server) · MySQL 8.
+Users can create accounts, manage their profiles, find people, send and accept friend requests, share posts, interact through likes and comments, follow other users, publish stories, and chat in real time.
 
-## 1. Run it (exact commands)
+## ✨ Features
 
-Requirements: Node.js 18+ and MySQL 8 running locally.
+### Authentication & Profile Management
+- User registration and login.
+- Secure password hashing using bcrypt.
+- JWT-based authentication using HTTP-only cookies.
+- Edit and manage personal profiles.
+- Search and discover other users.
+
+### Friends & Connections
+- Send, accept, reject, and cancel friend requests.
+- View and manage friends.
+- Remove existing friends.
+- View mutual friends.
+- Automatic handling of mutual friend requests.
+
+### Social Media
+- Create text-based posts with image links.
+- Like and comment on posts.
+- Public and private accounts.
+- Follow and unfollow users.
+- Send follow requests to private accounts.
+- View followers and following lists.
+- Share 24-hour stories.
+- Following and Explore feed sections.
+
+### Real-Time Messaging
+- Chat with friends in real time.
+- Instant message delivery using Socket.IO.
+- Persistent message history.
+- Connection and reconnection status.
+- Server-side friendship verification before sending messages.
+
+## 🛠️ Tech Stack
+
+| Component | Technologies |
+|---|---|
+| Frontend | React.js, React Router, Axios, Lucide |
+| Backend | Node.js, Express.js |
+| Real-time Communication | Socket.IO |
+| Database | MySQL 8 |
+| Authentication | JWT, bcrypt |
+| Database Connectivity | mysql2 |
+
+## 📁 Project Structure
+
+```text
+CONNECT/
+│
+├── client/
+│   ├── public/
+│   └── src/
+│       ├── components/
+│       ├── context/
+│       ├── hooks/
+│       ├── pages/
+│       ├── services/
+│       └── styles/
+│
+├── server/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── sockets/
+│   ├── utils/
+│   ├── tests/
+│   ├── .env.example
+│   └── server.js
+│
+├── database/
+│   ├── schema.sql
+│   └── upgrade_v2.sql
+│
+├── .gitignore
+└── README.md
+```
+
+## ⚙️ Installation and Setup
+
+### Prerequisites
+
+Make sure you have installed:
+
+- Node.js 18 or later.
+- MySQL 8.
+- Git.
+- A code editor such as Visual Studio Code.
+
+### 1. Clone the repository
 
 ```bash
-# 1) Database
-mysql -u root -p < database/schema.sql
+git clone https://github.com/akanksh-03/CONNECT.git
+cd CONNECT
+```
 
-# 2) Server
+### 2. Set up the database
+
+Create the database and tables using the SQL file:
+
+```text
+database/schema.sql
+```
+
+You can open this file in MySQL Workbench and execute the SQL script.
+
+The database name used by the application is:
+
+```text
+connect_db
+```
+
+### 3. Configure the backend
+
+Open a terminal in the project folder:
+
+```bash
 cd server
-cp .env.example .env        # Windows: copy .env.example .env  -> then put your MySQL password and a long random JWT_SECRET inside
-npm install
-npm run seed                # optional demo users (password for all: Password@123)
-npm run dev                 # http://localhost:5000
+```
 
-# 3) Client (new terminal)
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create the environment configuration file:
+
+**Windows PowerShell:**
+
+```powershell
+copy .env.example .env
+```
+
+Open the `.env` file and configure your MySQL credentials and JWT secret.
+
+Do not upload your `.env` file to GitHub.
+
+### 4. Seed demo data (optional)
+
+```bash
+npm run seed
+```
+
+This creates sample users for testing.
+
+**Demo accounts:**
+
+| Email | Password |
+|---|---|
+| alice@demo.dev | Password@123 |
+| bob@demo.dev | Password@123 |
+| carol@demo.dev | Password@123 |
+| dave@demo.dev | Password@123 |
+
+### 5. Start the backend
+
+```bash
+npm run dev
+```
+
+Backend runs at:
+
+`http://localhost:5000`
+
+### 6. Start the frontend
+
+Open a second terminal:
+
+```bash
 cd client
 npm install
-npm run dev                 # http://localhost:5173
+npm run dev
 ```
 
-Open http://localhost:5173. Demo logins after seeding: `alice@demo.dev`, `bob@demo.dev`, `carol@demo.dev`, `dave@demo.dev` (all `Password@123`).
-Tip: use one normal window and one private window to chat as two users.
+Frontend runs at:
 
-## 2. Demo script
+`http://localhost:5173`
 
-Register → Log in → Edit profile → Search users → Add friend → (other user) Friend requests → Accept → Friends → Message → type in both windows and watch messages arrive instantly → refresh / log out and back in: history is still there.
+Open `http://localhost:5173` in your browser.
 
-## 3. How it is built (for your viva)
+## 🗄️ Database Design
 
-```
-client/src   pages/ (screens) · components/ (Layout, Avatar, FriendActions…) · context/AuthContext
-             services/ (axios, socket, helpers) · hooks/useDebounce · styles/index.css (design system)
-server       routes/ → controllers/ → models/ (SQL)  ·  middleware/ (auth, errors)  ·  sockets/chat.js
-database     schema.sql
-```
+The application uses MySQL to store user information, connections, messages, and social media content.
 
-**Request flow:** React page → `services/api.js` (Axios) → Express route → `middleware/auth` (reads the
-JWT from an httpOnly cookie, sets `req.userId`) → controller (validates input) → model (parameterized SQL) → JSON.
+The main database tables include:
 
-**Auth:** passwords hashed with bcrypt (cost 12). Login sets a JWT in an **httpOnly, SameSite=Lax cookie**
-(`Secure` in production), so JavaScript cannot steal it. `/api/auth/me` restores the session on refresh.
-The user id always comes from the token, never from the request.
-
-**Database (4 tables):**
-- `users` — unique `email` and `username`; stores `password_hash` only.
-- `friend_requests` — one row per (sender, receiver) with `status` pending/accepted/rejected/cancelled. A unique key blocks duplicate rows; re-sending after reject/cancel turns the same row back into `pending`.
-- `friendships` — one row per pair, always stored with the smaller id first, so (1,2) and (2,1) cannot both exist.
-- `messages` — sender, receiver, content, timestamp; indexed for fast conversation loading.
-All foreign keys use `ON DELETE CASCADE`.
-
-**Friend rules (`server/models/friend.js`):** self-requests → 400; duplicate → 409; if the other user already
-asked you, sending a request accepts theirs (mutual requests); accepting runs in a **transaction**
-(`SELECT … FOR UPDATE` → mark accepted → create friendship); only the receiver can accept/reject, only the sender can cancel.
-
-**Chat (`server/sockets/chat.js`):** the socket is authenticated with the same cookie. Each user joins room
-`user:<id>`. On `message:send` the server checks **friendship in MySQL every time**, saves the message, then emits
-`message:new` to both users. History comes from `GET /api/messages/:friendId` (also friendship-checked), so removing a friend
-immediately blocks both reading and sending. The UI shows Connected / Reconnecting and reloads history after a reconnect.
-
-## 4. API summary
-
-| Method & path | Purpose |
+| Table | Purpose |
 |---|---|
-| POST `/api/auth/register`, `/login`, `/logout` · GET `/api/auth/me` | Authentication |
-| GET `/api/users/search?q=` · GET `/api/users/:id` · PUT `/api/users/me` | Search, view profile, edit **own** profile |
-| GET `/api/friends?q=` · DELETE `/api/friends/:userId` | Friends list, remove friend |
-| GET/POST `/api/friends/requests` · PUT `/api/friends/requests/:id/accept\|reject\|cancel` | Requests |
-| GET `/api/messages/conversations` · GET `/api/messages/:friendId?before=` | Chat list and history |
-| Socket events `message:send` (client→server), `message:new`, `friends:changed` (server→client) | Real time |
+| `users` | Stores user accounts and profile information. |
+| `friend_requests` | Manages friend requests and their statuses. |
+| `friendships` | Stores accepted friendships. |
+| `messages` | Stores chat messages. |
+| `posts` | Stores user posts. |
+| `post_likes` | Stores post likes. |
+| `comments` | Stores comments on posts. |
+| `follows` | Manages follower relationships and follow requests. |
+| `stories` | Stores user stories. |
 
-## 5. Testing
+Foreign keys and database constraints help maintain data integrity.
 
-- **Automated API + socket test:** start the server, then `cd server && npm test`. It covers: successful registration, duplicate email/username, weak password, invalid login, protected routes without login, own-profile edit, blocked edit of another user, search, self-request, duplicate request, cancel, reject, accept, remove friend, mutual requests, real-time delivery, history after logout/login, and non-friend access denied (REST and socket).
-- **Manual UI checklist:** the demo script above, plus: open `/friends` while logged out (should redirect to login); resize the browser to phone width (bottom navigation appears); stop the server while chatting (status shows “Reconnecting…”), start it again (reconnects and catches up).
+## 🔄 Application Architecture
 
-## 6. Honest status of this delivery
+CONNECT follows a structured client-server architecture.
 
-The project was written in a sandbox **without internet or MySQL**, so `npm install`, the database, the React build and `npm test` could **not** be run there. What *was* verified: every server file passes a Node syntax check, and the input-validation rules were unit-run. Run the steps in section 1 and then `npm test`; if anything fails, send me the exact error message and I will fix it.
+```text
+             USER
+               |
+               v
+        REACT FRONTEND
+               |
+               v
+         AXIOS / SOCKET.IO
+               |
+               v
+        EXPRESS BACKEND
+               |
+       +-------+-------+
+       |       |       |
+       v       v       v
+     ROUTES CONTROLLERS MIDDLEWARE
+               |
+               v
+          DATA MODELS
+               |
+               v
+            MYSQL
+```
 
-Simplifications you may mention: profile picture is an image link (no file upload); no rate limiting or email verification; the demo seed is a Node script (not SQL) because it needs real bcrypt hashes.
+### Authentication and Security
 
+- Passwords are hashed using bcrypt.
+- JWT is stored in an HTTP-only cookie.
+- Authentication middleware verifies user sessions.
+- Protected routes require valid authentication.
+- Parameterized SQL queries help prevent SQL injection.
+- Users cannot modify another user's profile through the profile update endpoint.
+- Friendship permissions are checked before accessing chat functionality.
+
+### Real-Time Chat
+
+Socket.IO provides real-time communication between users.
+
+When a message is sent:
+1. The server authenticates the connected user.
+2. It verifies that the users are friends.
+3. The message is saved in MySQL.
+4. The message is delivered to both users through Socket.IO.
+
+## 🧪 Testing
+
+To run the automated backend tests:
+
+```bash
+cd server
+npm test
+```
+
+The test suite covers important application functionality, including:
+
+- User registration and login.
+- Authentication and protected routes.
+- Profile management.
+- User search.
+- Friend request operations.
+- Friendship management.
+- Real-time message delivery.
+- Message history.
+- Access restrictions for non-friends.
+
+Manual testing can also be performed through the frontend by registering users, creating connections, sharing posts, and chatting between two accounts.
+
+## 🚀 Future Improvements
+
+Potential improvements include:
+
+- Profile picture uploads.
+- Email verification.
+- Notification system.
+- Groups and communities.
+- Voice and video calling.
+- Improved account security and rate limiting.
+
+## 👨‍💻 Author
+
+**Akanksh Punnuri**
+
+GitHub: [@akanksh-03](https://github.com/akanksh-03)
 
 ---
 
-## 7. Version 2 features (social media layer)
-
-New: **posts** (text + image link), **likes**, **comments**, **public/private accounts**, **follow system** with follow requests,
-**followers / following** lists, **mutual friends** on profiles, and **24-hour stories**. Friends + real-time chat work exactly as before.
-
-**Upgrade an existing database (run once in MySQL Workbench):** open `database/upgrade_v2.sql` and run it.
-(Fresh installs: `schema.sql` already contains everything.) Then restart the server. Optional demo data: `npm run seed` again.
-
-How it works: `follows` table (follower → following, status accepted/pending). Following a public account is instant; following a
-private account creates a *pending* request the owner approves on the Requests page. Posts, likes, comments and stories of a private
-account are visible only to the owner and accepted followers (checked on the server for every request). Mutual friends = friends
-(the existing `friendships` table) that two users have in common. Home feed has two tabs: *Following* (you + people you follow) and *Explore* (public accounts).
-
-Not built yet: groups, voice/video calls.
+*CONNECT — Bringing people closer through technology.*
